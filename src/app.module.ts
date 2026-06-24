@@ -16,6 +16,8 @@ import { AppService } from './app.service';
 // Phase 1 — Infrastructure Domain
 import { InfrastructureModule } from './infrastructure/infrastructure.module';
 
+import { AdvancedAnalyticsModule } from './advanced-analytics/advanced-analytics.module';
+
 // Phase 2 — Identity Domain
 import { IdentityModule } from './identity/identity.module';
 
@@ -25,7 +27,8 @@ import { ErrorModule } from './error/error.module';
 // ── Identity Domain Entities (Phase 2) ──
 import { User } from './user/entities/user.entity';
 import { Auth } from './auth/entities/auth.entity';
-import { Session } from './auth/entities/session.entity';import { KycRecord } from './kyc/entities/kyc-records.entity';
+import { Session } from './auth/entities/session.entity';
+import { KycRecord } from './kyc/entities/kyc-records.entity';
 import { DidDocument } from './did/entities/did-document.entity';
 import { VerifiableCredential } from './did/entities/verifiable-credential.entity';
 import { PrivacyProfile } from './privacy/entities/privacy-profile.entity';
@@ -35,11 +38,25 @@ import { ComplianceRuleEntity } from './compliance/entities/compliance-rule.enti
 import { ComplianceAlertEntity } from './compliance/entities/compliance-alert.entity';
 import { AuditTrailEntity } from './compliance/entities/audit-trail.entity';
 import { RegulatoryReportEntity } from './compliance/entities/regulatory-report.entity';
+import { GovernanceProposal } from './governance/entities/governance-proposal.entity';
+import { GovernanceVote } from './governance/entities/governance-vote.entity';
+import { GovernanceDiscussion } from './governance/entities/governance-discussion.entity';
+import { VoteDelegation } from './governance/entities/vote-delegation.entity';
+import { GovernanceExecution } from './governance/entities/governance-execution.entity';
+import { GovernanceConfig } from './governance/entities/governance-config.entity';
+import { TokenHolding } from './governance/entities/token-holding.entity';
 
 // Supporting entities (required by Identity & Infrastructure modules)
 import { UserBalance } from './database/entities/user-balance.entity';
 import { VirtualAsset } from './database/entities/virtual-asset.entity';
 import { Trade } from './database/entities/trade.entity';
+
+// Exchange Domain Entities (Phase 3 — DeFi Integration)
+import { LiquidityPool } from './exchange/entities/liquidity-pool.entity';
+import { PoolPosition } from './exchange/entities/pool-position.entity';
+import { PoolSwap } from './exchange/entities/pool-swap.entity';
+import { EmergencyWithdrawal } from './exchange/entities/emergency-withdrawal.entity';
+import { ExchangeModule } from './exchange/exchange.module';
 
 @Module({
   imports: [
@@ -102,6 +119,13 @@ import { Trade } from './database/entities/trade.entity';
           UserBalance,
           VirtualAsset,
           Trade,
+          GovernanceProposal,
+          GovernanceVote,
+          GovernanceDiscussion,
+          VoteDelegation,
+          GovernanceExecution,
+          GovernanceConfig,
+          TokenHolding,
         ],
         synchronize: configService.get<boolean>('DB_SYNCHRONIZE', true),
         logging: configService.get<boolean>('DB_LOGGING', false),
@@ -112,11 +136,13 @@ import { Trade } from './database/entities/trade.entity';
       }),
     }),
 
-    // ── Phase 1: Infrastructure Domain ──
+    // ── Domain Modules ──
     InfrastructureModule,
-
-    // ── Phase 2: Identity Domain ──
     IdentityModule,
+    GovernanceModule,
+
+    // ── Phase 3: Exchange Domain (DeFi Integration) ──
+    ExchangeModule,
 
     // ── Error Handling ──
     ErrorModule,
